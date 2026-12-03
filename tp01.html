@@ -1,71 +1,72 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Web Dev Tp1</title>
+%option noyywrap
+%{
+#include <stdio.h>
+#include <string.h>
 
-<style>
-body{
-    font-family: "Times New Roman", serif;
-    background: linear-gradient(135deg, orange, blue);
-    margin:0;
-    padding:40px;
+int chars = 0;
+int words = 0;
+int lines = 0;
+%}
+%%
+[a-zA-Z]+  { words++; chars += strlen(yytext); }
+\n         { chars++; lines++; }
+.          { chars++; }
+%%
+int main(int argc, char **argv)
+{
+    yylex();
+    printf("%8d%8d%8d\n", lines, words, chars);
+    return 0;
+
+    %{
+#include <stdio.h>
+%}
+%option noyywrap
+%%
+[0-9]+      { printf("NUMBER: %s\n", yytext); }
+[a-zA-Z]+   { printf("WORD: %s\n", yytext); }
+[ \t\n]+    ;
+.           { printf("CHAR: %s\n", yytext); }
+%%
+int main(int argc, char **argv)
+{
+    if (argc > 1) {
+        yyin = fopen(argv[1], "r");
+
+        if (!yyin) {
+            perror("Cannot open file");
+            return 1;
+        }
+    }
+
+    yylex();
+
+    if (argc > 1)
+        fclose(yyin);
+
+    return 0;
 }
 
-h1{
-    text-align:center;
-    font-size:36px;
-    margin-bottom:10px;
-}
 
-h2{
-    text-align:center;
-    color:#b30000;
-    text-decoration:underline;
-    margin-bottom:40px;
-}
-
-.container{
-    display:flex;
-    justify-content:center;
-    align-items:flex-start;
-    gap:60px;
-}
-
-.info{
-    font-size:20px;
-    line-height:2;
-}
-
-.info span{
-    color:green;
-    font-weight:bold;
-}
-
-.image-box img{
-    width:350px;
-    height:auto;
-}
-</style>
-</head>
-
-<body>
-
-<h1>Welcome to my Web Site</h1>
-<h2>Web Development </h2>
-
-<div class="container">
-
-    <div class="info">
-        <p><span>Full name:</span> Taher Tamma</p>
-        <p><span>Age:</span> 20 years old</p>
-        <p><span>Class:</span> 2nd LMD computer Science</p>
-        <p><span>University:</span> University of EL OUED</p>
-    </div>
-
-    <div class="image-box">
-        <img src="photo.jpg" alt="image">
-    </div>
-</div>
-</body>
-</html>
+    %{
+#include <stdio.h>
+%}
+%option noyywrap
+DIGIT [0-9]
+LETTER [a-zA-Z]
+ID {LETTER}({LETTER}|{DIGIT}|_)*
+INTEGER {DIGIT}+
+REAL {DIGIT}+"."{DIGIT}+
+%%
+{ID}    {printf("ID: %s\n",yytext); }
+%%
+int main(int argc, char **argv)
+{ if (argc > 1) {
+yyin = fopen(argv[1],"r");
+if(!yyin) {
+perror("cannot open file");
+return 1;}}
+yylex();
+if(argc > 1)
+fclose(yyin);
+return 0;}
